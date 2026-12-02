@@ -7,14 +7,14 @@ AUC가 잘 나오면 먼저 의심한다. 누수·중복·라벨 오류를 직�
 
 ## ⭐ 대표 프로젝트
 
-### 1. [carepong](https://github.com/qkrvlfg123/carepong) — 키보드·마우스 + 손가락 PPG(HRV) 2단계 업무 스트레스 감지
+### 1. [workplace-stress-detection](https://github.com/qkrvlfg123/workplace-stress-detection) — 키보드·마우스 + 손가락 PPG(HRV) 2단계 업무 스트레스 감지
 
 - **실사용 수집 데이터 LOSO AUC 0.48 → 0.62** (직전 1분 창 → 직전 30분 평균 + 개인 기준선 보정). 보관 파일로 지금 재현되는 값 0.649 (95% CI 0.572\~0.744)
 - **2차 HRV 모델 LOSO AUC 0.722** (95% CI 0.686\~0.760 · 60초 757창 · 4피처)
 - **개인화 자동화 파이프라인** — 야간 배치로 개인 기준선을 갱신해 다음 날 판정에 반영
 - 검증: 분 단위 중복 44.2% 제거, 무작위 분할(AUC 0.657)과 사람 단위 분할(0.621)의 차이를 DeLong 검정으로 확인(p < 0.0001) 후 사람 단위 값을 대표값으로 채택
 - 한계: 표본 31명, 순열검정 p = 0.10 으로 통계적 유의에는 미달
-- 팀 프로젝트 · 데이터 분석·모델링 담당 (앱·백엔드·수집 서버는 범위 밖)
+- 데스크톱 펫 서비스 케어퐁(CarePong)의 데이터 분석 파트. 팀 프로젝트 · 데이터 분석·모델링 담당 (앱·백엔드·수집 서버는 범위 밖)
 
 ### 2. [keystroke-dynamics-parkinson-screening](https://github.com/qkrvlfg123/keystroke-dynamics-parkinson-screening) — 타이핑 패턴 기반 파킨슨 선별
 
