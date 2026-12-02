@@ -31,12 +31,12 @@ AUC가 잘 나오면 먼저 의심한다. 누수·중복·라벨 오류를 직�
 - **배포 앙상블 AUROC 0.661** (95% CI 0.625\~0.697) · 서비스 입력 분량(앞 800자)에서는 0.604
 - 검증: TF-IDF + 로지스틱 회귀(0.645)와의 차이가 신뢰구간 안이라 "모델을 키운 이득은 거의 없음"을 결론에 명시. 한 화자에 정답이 여럿인 라벨 불일치 4명 제외
 - FastAPI 추론 서버, 행복지수 0\~100 · 3구간 판정으로 서비스 연결
-- 팀 프로젝트 · 데이터 분석(데이터 구축·학습·평가·추론 서버) 담당
+- 팀 프로젝트 · 데이터 분석(데이터 구축·학습·평가·추론 서버) 담당 · 팀 서비스 데모: https://sarangbang-autobiography.vercel.app/
 
 ## 그 외 프로젝트
 
 **의료 · 임상 데이터**
-- [health-diet-recommendation-engine](https://github.com/qkrvlfg123/health-diet-recommendation-engine) — 질환·약물–식품 상호작용 규칙 기반 건강 메뉴 추천 엔진. 엔진이 쓰는 규칙 63개(질환 39 + 약물 24), 근거 문헌 60건, 회귀 테스트 27개. 데모 출력에서 오답을 발견해 매칭 로직을 다시 작성 · 팀 프로젝트, 데이터셋·규칙 로직 담당
+- [health-diet-recommendation-engine](https://github.com/qkrvlfg123/health-diet-recommendation-engine) — 질환·약물–식품 상호작용 규칙 기반 건강 메뉴 추천 엔진. 엔진이 쓰는 규칙 63개(질환 39 + 약물 24), 근거 문헌 60건, 회귀 테스트 27개. 데모 출력에서 오답을 발견해 매칭 로직을 다시 작성 · 팀 프로젝트, 데이터셋·규칙 로직 담당 · 팀 서비스 데모: https://kiobridge-app-swart.vercel.app/
 - [pillcheck](https://github.com/qkrvlfg123/pillcheck) — 여러 약을 함께 복용할 때의 위험을 출처가 붙은 규칙으로 점검하는 서비스. 식약처 DUR OpenAPI 실시간 조회, 판정은 LLM 아닌 규칙 데이터. 구조 기반 DDI 예측 실험(LightGBM)에서 중복 쌍 406건 제거·약물 단위 분할로 누수를 차단하고 S1/S2/S3 상황별로 따로 평가 · 개인 풀스택 프로젝트
 - [omop-cdm-cohort-analysis](https://github.com/qkrvlfg123/omop-cdm-cohort-analysis) — OMOP-CDM 공개 데이터(Eunomia 2,694명)에서 SQL 21개로 NSAID 신규 사용자 코호트를 정의하고 위장관 출혈 발생률 분석. 보정 전 차이(RR 1.32)가 적응증 교란임을 기저 특성 균형(SMD)·층화로 확인 · 개인 프로젝트
 
