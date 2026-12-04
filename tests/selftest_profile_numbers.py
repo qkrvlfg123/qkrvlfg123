@@ -4,8 +4,10 @@
 이 스크립트는 저장소를 임시 폴더로 복사해 프로필 README 나 출처 README 를 한 곳씩 일부러
 어긋나게 바꾸고, `tests/test_profile_numbers.py` 가 **FAIL 로 보고하는지** 확인한다.
 
-사례 N00 은 출처 복제본을 두지 않고 돌려, 네트워크로 출처를 읽는 경로가 실제로 동작하는지
-(=복제본이 없을 때도 대조가 이뤄지는지) 확인한다. 네트워크가 없으면 그 사례만 건너뛴다.
+출처 README 는 대조 테스트와 같은 방식으로 구한다(형제 폴더의 복제본 → 없으면 내려받기).
+구하지 못한 출처에 의존하는 사례는 "건너뜀" 으로 표시하고 판정에서 뺀다. 네트워크가 없는
+환경에서 거짓 실패를 내지 않기 위한 것이다.
+사례 N00 은 출처를 복사하지 않은 채 돌려, 대조가 네트워크 경로로도 이뤄지는지 확인한다.
 
 원본 파일은 바꾸지 않는다.
 
@@ -17,9 +19,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+RAW = "https://raw.githubusercontent.com/qkrvlfg123/{repo}/HEAD/README.md"
 SOURCES = [
     "keystroke-dynamics-parkinson-screening",
     "elderly-depression-screening",
@@ -28,7 +33,7 @@ SOURCES = [
     "AD-AlphaFold3-Reproduction",
 ]
 
-# (사례, 설명, 바꿀 파일(프로필 기준 상대경로), 찾을 문자열, 바꿀 문자열)
+# (사례, 설명, 바꿀 파일(프로필 폴더 기준), 찾을 문자열, 바꿀 문자열)
 CASES = [
     ("N01", "프로필의 LOOCV AUC 를 바꿈", "README.md", "LOOCV AUC 0.874", "LOOCV AUC 0.884"),
     ("N02", "프로필의 화자 수를 바꿈", "README.md", "5,819명", "5,919명"),
@@ -41,18 +46,36 @@ CASES = [
      "LOOCV AUC 0.874", "LOOCV AUC 0.884"),
 ]
 
+_sources: dict[str, str | None] = {}
 
-def _stage(tmp: Path, with_sources: bool) -> None:
+
+def source_text(repo: str) -> str | None:
+    """출처 README 를 구한다. 형제 폴더의 복제본이 있으면 그것, 없으면 내려받기."""
+    if repo not in _sources:
+        local = ROOT.parent / repo / "README.md"
+        if local.is_file():
+            _sources[repo] = local.read_text(encoding="utf-8")
+        else:
+            try:
+                with urllib.request.urlopen(RAW.format(repo=repo), timeout=20) as resp:
+                    _sources[repo] = resp.read().decode("utf-8")
+            except (urllib.error.URLError, TimeoutError, OSError):
+                _sources[repo] = None
+    return _sources[repo]
+
+
+def _stage(tmp: Path, with_sources: bool) -> Path:
     repo = tmp / "qkrvlfg123"
     (repo / "tests").mkdir(parents=True)
     shutil.copy(ROOT / "README.md", repo / "README.md")
     shutil.copy(ROOT / "tests" / "test_profile_numbers.py", repo / "tests" / "test_profile_numbers.py")
     if with_sources:
         for name in SOURCES:
-            src = ROOT.parent / name / "README.md"
-            if src.is_file():
+            text = source_text(name)
+            if text is not None:
                 (tmp / name).mkdir(exist_ok=True)
-                shutil.copy(src, tmp / name / "README.md")
+                (tmp / name / "README.md").write_text(text, encoding="utf-8")
+    return repo
 
 
 def _run(repo: Path) -> tuple[int, str]:
@@ -62,36 +85,37 @@ def _run(repo: Path) -> tuple[int, str]:
     return proc.returncode, proc.stdout or ""
 
 
-def run_case(rel: str, old: str, new: str) -> tuple[bool, str]:
+def run_case(rel: str, old: str, new: str) -> tuple[str, str]:
     tmp = Path(tempfile.mkdtemp(prefix="profile_selftest_"))
     try:
-        _stage(tmp, with_sources=True)
-        target = (tmp / "qkrvlfg123" / rel).resolve()
+        repo = _stage(tmp, with_sources=True)
+        target = (repo / rel).resolve()
+        if not target.is_file():
+            return "건너뜀", "출처 README 를 구하지 못해 적용할 수 없음"
         text = target.read_text(encoding="utf-8")
         if old not in text:
-            return False, f"바꿀 문자열을 찾지 못했다: {old!r}"
+            return "덮이지 않음", f"바꿀 문자열을 찾지 못했다: {old!r}"
         target.write_text(text.replace(old, new, 1), encoding="utf-8")
-        code, out = _run(tmp / "qkrvlfg123")
+        code, out = _run(repo)
         first = next((ln for ln in out.splitlines() if ln.startswith("FAIL")), "")
-        return code != 0 and "FAIL" in out, first[:80]
+        return ("잡힘" if code != 0 and "FAIL" in out else "덮이지 않음"), first[:76]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def run_network_case() -> tuple[bool, str]:
-    """출처 복제본 없이 돌려, 네트워크로 읽은 출처와 대조가 이뤄지는지 확인한다."""
+def run_network_case() -> tuple[str, str]:
+    """출처 복제본을 두지 않고 돌려, 네트워크로 읽은 출처와 대조가 이뤄지는지 확인한다."""
     tmp = Path(tempfile.mkdtemp(prefix="profile_selftest_net_"))
     try:
-        _stage(tmp, with_sources=False)
-        repo = tmp / "qkrvlfg123"
+        repo = _stage(tmp, with_sources=False)
         target = repo / "README.md"
         target.write_text(target.read_text(encoding="utf-8")
                           .replace("LOOCV AUC 0.874", "LOOCV AUC 0.884", 1), encoding="utf-8")
         code, out = _run(repo)
-        if "건너뜀" in out and "keystroke" in out:
-            return False, "네트워크로 출처를 읽지 못해 건너뜀"
+        if "건너뜀" in out:
+            return "건너뜀", "네트워크로 출처를 읽지 못함"
         first = next((ln for ln in out.splitlines() if ln.startswith("FAIL")), "")
-        return code != 0 and "FAIL" in out, first[:80]
+        return ("잡힘" if code != 0 and "FAIL" in out else "덮이지 않음"), first[:76]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -102,15 +126,15 @@ def main() -> int:
     width = max(len(d) for _, d, *_ in rows)
     print("프로필 수치 대조 테스트의 역방향 시험\n")
     print(f"{'ID':5s} {'바꾼 내용':{width}s} 결과")
-    for cid, desc, caught, detail in rows:
-        print(f"{cid:5s} {desc:{width}s} {'잡힘' if caught else '덮이지 않음'}  {detail}")
-    bad = [r[0] for r in rows if not r[2] and r[0] != "N00"]
-    net = [r for r in rows if r[0] == "N00" and not r[2]]
-    if net:
-        print("\nN00 은 네트워크가 없으면 건너뛴다(판정에서 제외).")
-    print(f"\n{len(rows)}개 중 {len([r for r in rows if r[2]])}개를 대조가 잡아냈다. "
-          + (f"덮이지 않은 사례: {', '.join(bad)}" if bad else "덮이지 않은 사례 없음."))
-    return 1 if bad else 0
+    for cid, desc, status, detail in rows:
+        print(f"{cid:5s} {desc:{width}s} {status}  {detail}")
+    missed = [cid for cid, _, status, _ in rows if status == "덮이지 않음"]
+    skipped = [cid for cid, _, status, _ in rows if status == "건너뜀"]
+    caught = len([r for r in rows if r[2] == "잡힘"])
+    print(f"\n{len(rows)}개 중 {caught}개를 대조가 잡아냈다."
+          + (f" 건너뛴 사례(출처를 못 구함): {', '.join(skipped)}." if skipped else "")
+          + (f" 덮이지 않은 사례: {', '.join(missed)}" if missed else " 덮이지 않은 사례 없음."))
+    return 1 if missed else 0
 
 
 if __name__ == "__main__":
