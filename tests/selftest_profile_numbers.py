@@ -23,6 +23,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Windows 기본 콘솔(cp949)에서는 한글 일부와 치환 문자를 찍다가 UnicodeEncodeError 로 죽는다.
+# 판정이 아니라 출력 때문에 실패하는 것을 막는다.
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = "https://raw.githubusercontent.com/qkrvlfg123/{repo}/HEAD/README.md"
 SOURCES = [
