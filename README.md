@@ -50,30 +50,46 @@ AUC가 잘 나오면 먼저 의심한다. 누수·중복·라벨 오류를 직�
 결과만 올리지 않고, 같은 결과가 다시 나오는지와 판단의 근거가 남아 있는지를 저장소마다 같은 기준으로 확인한다.
 
 - **목표·규칙 선행 정의(SPEC)와 판단 기록(DECISIONS)** — 기준값을 왜 그 값으로 두었는지, 고려한 대안과 영향까지 적는다. 분석이 끝난 뒤 정리한 문서는 **사후 정리 문서임을 문서 머리에 밝힌다.**
-- **재실행 일치** — 같은 조건으로 두 번 돌리는 것으로는 부족해서, 조건을 하나 바꿔(해시 시드, 작업 폴더 경로, 스레드 수) 돌린 뒤 산출물을 바이트 단위로 비교하고 커밋된 결과와도 대조한다. 이 확인으로 **재현되지 않던 산출물 2건을 찾아 고쳤다** — 선언한 파이프라인이 실제 실행 명령과 달랐던 것, 커밋된 데모 결과가 코드로 재생성되지 않던 것.
+- **재실행 일치** — 같은 조건으로 두 번 돌리는 것으로는 부족해서, 조건을 하나 바꿔(해시 시드, 작업 폴더 경로, 스레드 수) 돌린 뒤 산출물을 바이트 단위로 비교하고 커밋된 결과와도 대조한다.
+  - 이 확인으로 **재현되지 않던 산출물 2건을 찾아 고쳤다** — 선언한 파이프라인이 실제 실행 명령과 달랐던 것, 커밋된 데모 결과가 코드로 재생성되지 않던 것.
 - **검증 도구를 반대 방향으로 시험** — 수치를 일부러 어긋나게 바꿔 대조 도구가 잡아내는지 확인하고, 잡지 못하는 범위는 근거와 함께 적는다. 이 프로필의 숫자도 출처 저장소와 자동 대조한다(`tests/`).
 - **불리한 결과를 지우지 않는다** — 발표 뒤 발견한 학습 데이터 오류, 큰 모델의 이득이 신뢰구간 안이었다는 결론, 통계적 유의에 미달한 표본 모두 그대로 남겼다.
 
 ## 그 외 프로젝트
 
 **의료 · 임상 데이터**
-- [glp1-faers-signal-detection](https://github.com/qkrvlfg123/glp1-faers-signal-detection) — GLP-1 수용체작용제 네 약물의 이상반응 신고 비교. FAERS 공개본에서 약물 4종 × 이상반응군 14개 = 56개 조합의 ROR·PRR·IC 를 계산하고, **약과 무관한 음성 대조를 약마다 따로 계산해 그 약의 바탕으로 사용**했다. 1.0 을 기준으로 읽으면 신고 환경이 다른 약끼리 비교되므로, 바탕 대비로 바꾼 뒤 앞 단계의 해석 하나가 받쳐지지 않는 것을 확인해 그대로 기록. 판정 근거는 해설 기사가 아니라 식약처·FDA 허가사항 원문과 보도자료로 고정 · 개인 프로젝트
-- [health-diet-recommendation-engine](https://github.com/qkrvlfg123/health-diet-recommendation-engine) — 질환·약물–식품 상호작용 규칙 기반 건강 메뉴 추천 엔진. 규칙 63개(질환 39 + 약물 24), 근거 문헌 60건, 회귀 테스트 27개. 데모 출력에서 오답을 발견해 매칭 로직을 다시 작성 · 팀 프로젝트, 데이터셋·규칙 로직 담당
+- [glp1-faers-signal-detection](https://github.com/qkrvlfg123/glp1-faers-signal-detection) — GLP-1 수용체작용제 네 약물의 이상반응 신고 비교.
+  - FAERS 공개본에서 약물 4종 × 이상반응군 14개 = 56개 조합의 ROR·PRR·IC 를 계산하고, **약과 무관한 음성 대조를 약마다 따로 계산해 그 약의 바탕으로 사용**했다.
+  - 1.0 을 기준으로 읽으면 신고 환경이 다른 약끼리 비교되므로, 바탕 대비로 바꾼 뒤 앞 단계의 해석 하나가 받쳐지지 않는 것을 확인해 그대로 기록.
+  - 판정 근거는 해설 기사가 아니라 식약처·FDA 허가사항 원문과 보도자료로 고정 · 개인 프로젝트
+- [health-diet-recommendation-engine](https://github.com/qkrvlfg123/health-diet-recommendation-engine) — 질환·약물–식품 상호작용 규칙 기반 건강 메뉴 추천 엔진.
+  - 규칙 63개(질환 39 + 약물 24), 근거 문헌 60건, 회귀 테스트 27개.
+  - 데모 출력에서 오답을 발견해 매칭 로직을 다시 작성 · 팀 프로젝트, 데이터셋·규칙 로직 담당
 
 ## 학습 중인 영역
 
 공개 데이터로 직접 돌려 보며 익히는 중인 분야. 위의 대표 프로젝트와 달리 담당 업무가 아니라 학습 기록이다.
 
 **임상 데이터 규격 · 유전체**
-- [omop-cdm-cohort-analysis](https://github.com/qkrvlfg123/omop-cdm-cohort-analysis) — OMOP-CDM 코호트 정의와 적응증 교란 확인. Eunomia 2,694명에서 SQL 21개로 신규 사용자 코호트 2,630명을 정의하고, 1년 내 위장관 출혈 누적 발생률 celecoxib 19.7% 대 diclofenac 14.9% (RR 1.32, 95% CI 1.09\~1.59) 산출. **그 차이를 약의 효과로 읽지 않았다** — 소화성 궤양 과거력이 36.6% 대 15.9%(SMD 0.48)로 갈려 있고, 층화하면 과거력 없는 층에서 방향이 뒤집혀 적응증 교란으로 결론. 같은 SQL 을 MIMIC-IV demo OMOP 에 수정 없이 실행해 이식성과 한계를 함께 확인 · 개인 프로젝트
-- [ngs-variant-calling-pipeline](https://github.com/qkrvlfg123/ngs-variant-calling-pipeline) — FASTQ 에서 해석 리포트까지 한 명령으로 완주하는 germline 변이검출 파이프라인(Snakemake). GIAB HG001 정답 세트 대비 **SNP precision 1.000 / recall 0.990** (TP 492, FP 0, FN 5), 타깃 평균 depth 58.6x. **놓친 변이 5개가 전부 같은 이유였고**(hard filter 의 `MQ < 40`, 다섯 개 모두 CYP2C 유사 유전자 구간), 평가 데이터에 맞춰 필터를 고치지 않고 원인과 맞교환을 기록. precision 1.000 이 나온 조건도 의심해 데이터 준비 경로에서 이유를 찾아 한계에 적음 · 개인 프로젝트
+- [omop-cdm-cohort-analysis](https://github.com/qkrvlfg123/omop-cdm-cohort-analysis) — OMOP-CDM 코호트 정의와 적응증 교란 확인.
+  - Eunomia 2,694명에서 SQL 21개로 신규 사용자 코호트 2,630명을 정의하고, 1년 내 위장관 출혈 누적 발생률 celecoxib 19.7% 대 diclofenac 14.9% (RR 1.32, 95% CI 1.09\~1.59) 산출.
+  - **그 차이를 약의 효과로 읽지 않았다** — 소화성 궤양 과거력이 36.6% 대 15.9%(SMD 0.48)로 갈려 있고, 층화하면 과거력 없는 층에서 방향이 뒤집혀 적응증 교란으로 결론.
+  - 같은 SQL 을 MIMIC-IV demo OMOP 에 수정 없이 실행해 이식성과 한계를 함께 확인 · 개인 프로젝트
+- [ngs-variant-calling-pipeline](https://github.com/qkrvlfg123/ngs-variant-calling-pipeline) — FASTQ 에서 해석 리포트까지 한 명령으로 완주하는 germline 변이검출 파이프라인(Snakemake).
+  - GIAB HG001 정답 세트 대비 **SNP precision 1.000 / recall 0.990** (TP 492, FP 0, FN 5), 타깃 평균 depth 58.6x.
+  - **놓친 변이 5개가 전부 같은 이유였고**(hard filter 의 `MQ < 40`, 다섯 개 모두 CYP2C 유사 유전자 구간), 평가 데이터에 맞춰 필터를 고치지 않고 원인과 맞교환을 기록.
+  - precision 1.000 이 나온 조건도 의심해 데이터 준비 경로에서 이유를 찾아 한계에 적음 · 개인 프로젝트
 
 **오믹스 · 구조생물정보**
-- [single-cell-spatial-transcriptomics](https://github.com/qkrvlfg123/single-cell-spatial-transcriptomics) — PBMC3k scRNA-seq(2,638세포 → 9개 세포타입)와 Visium 마우스 뇌(2,683spot → 19개 공간 도메인) 분석. 좌표를 입력으로 쓰지 않고 발현만으로 도메인을 찾아 인접 spot 일치율 0.724(라벨 무작위 0.064)로 검증. 단핵구 아형 차등발현에서 시퀀싱 깊이 편향을 발견해 downsampling 으로 보정(DE 유전자 277개 → 50개) · 개인 프로젝트
-- [AD-AlphaFold3-Reproduction](https://github.com/qkrvlfg123/AD-AlphaFold3-Reproduction) — 알츠하이머 인과 단백질의 AlphaFold3 구조 예측(Yao et al. 2024) 재현. 구조 3단백질 × 결합 2복합체를 음성 대조군 기반 라벨 순열검정으로 검정해, 변이 감별이 확인된 사례는 PILRA 구조 축 하나(p = 0.0079)뿐임을 제시 · 2인 팀, Boltz-2 축 확장·2×2 교차검증·검정 재설계 담당
+- [single-cell-spatial-transcriptomics](https://github.com/qkrvlfg123/single-cell-spatial-transcriptomics) — PBMC3k scRNA-seq(2,638세포 → 9개 세포타입)와 Visium 마우스 뇌(2,683spot → 19개 공간 도메인) 분석.
+  - 좌표를 입력으로 쓰지 않고 발현만으로 도메인을 찾아 인접 spot 일치율 0.724(라벨 무작위 0.064)로 검증.
+  - 단핵구 아형 차등발현에서 시퀀싱 깊이 편향을 발견해 downsampling 으로 보정(DE 유전자 277개 → 50개) · 개인 프로젝트
+- [AD-AlphaFold3-Reproduction](https://github.com/qkrvlfg123/AD-AlphaFold3-Reproduction) — 알츠하이머 인과 단백질의 AlphaFold3 구조 예측(Yao et al. 2024) 재현.
+  - 구조 3단백질 × 결합 2복합체를 음성 대조군 기반 라벨 순열검정으로 검정해, 변이 감별이 확인된 사례는 PILRA 구조 축 하나(p = 0.0079)뿐임을 제시 · 2인 팀, Boltz-2 축 확장·2×2 교차검증·검정 재설계 담당
 
 **공간 데이터**
-- [marswalk-mars-eva-data](https://github.com/qkrvlfg123/marswalk-mars-eva-data) — 화성 Jezero EVA 생명점수 격자 3,067칸(칸 160m). USGS 지질맵·CRISM 광물맵·CTX DEM·THEMIS 열관성·PhysioNet 등 공개 데이터를 같은 좌표계·격자로 수집·정제·정렬 · NASA Space Apps 2026(team-navis) 데이터 파트, 팀 출품작 Tech Innovator Recognition
+- [marswalk-mars-eva-data](https://github.com/qkrvlfg123/marswalk-mars-eva-data) — 화성 Jezero EVA 생명점수 격자 3,067칸(칸 160m).
+  - USGS 지질맵·CRISM 광물맵·CTX DEM·THEMIS 열관성·PhysioNet 등 공개 데이터를 같은 좌표계·격자로 수집·정제·정렬 · NASA Space Apps 2026(team-navis) 데이터 파트, 팀 출품작 Tech Innovator Recognition
 
 ## Skills
 
